@@ -29,8 +29,8 @@ const UserSchema = new Schema<UserDoc>(
     phone: { type: String, default: null },
     // Optional because Google/Facebook sign-ups never set a password.
     password_hash: { type: String, default: null },
-    google_id: { type: String, default: null, unique: true, sparse: true },
-    facebook_id: { type: String, default: null, unique: true, sparse: true },
+  google_id: { type: String, default: undefined },
+facebook_id: { type: String, default: undefined },
     avatar_url: { type: String, default: null },
     role: { type: String, enum: ["seeker", "employer", "admin"], required: true },
     status: { type: String, enum: ["active", "disabled"], default: "active" },
