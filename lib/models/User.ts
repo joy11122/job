@@ -25,34 +25,128 @@ export interface UserDoc {
 const UserSchema = new Schema<UserDoc>(
   {
     name: { type: String, required: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+
     phone: { type: String, default: null },
+
     // Optional because Google/Facebook sign-ups never set a password.
-    password_hash: { type: String, default: null },
-  google_id: { type: String, default: undefined },
-facebook_id: { type: String, default: undefined },
-    avatar_url: { type: String, default: null },
-    role: { type: String, enum: ["seeker", "employer", "admin"], required: true },
-    status: { type: String, enum: ["active", "disabled"], default: "active" },
-    // Email/password sign-ups start unverified and confirm via a mailed
-    // link (see lib/email.ts + app/api/auth/verify). Google/Facebook
-    // sign-ups are marked verified immediately since the provider already
-    // confirmed the address. The token fields are `select: false` so a
-    // stray `User.find().lean()` elsewhere in the app can't accidentally
-    // leak a live token hash — routes that need it opt in with
-    // `.select("+email_verify_token_hash ...")`.
-    email_verified: { type: Boolean, default: false },
-    email_verify_token_hash: { type: String, default: null, select: false },
-    email_verify_token_expires: { type: Date, default: null, select: false },
-    email_verify_last_sent_at: { type: Date, default: null, select: false },
-    // Password reset — same shape/reasoning as the email-verify fields
-    // above (hash only, never the raw token; select:false by default).
-    reset_token_hash: { type: String, default: null, select: false },
-    reset_token_expires: { type: Date, default: null, select: false },
-    reset_last_sent_at: { type: Date, default: null, select: false },
+    password_hash: {
+      type: String,
+      default: null,
+    },
+
+    // OAuth provider IDs.
+    // IMPORTANT: Do not use default: null here.
+    google_id: {
+      type: String,
+      default: undefined,
+    },
+
+    facebook_id: {
+      type: String,
+      default: undefined,
+    },
+
+    avatar_url: {
+      type: String,
+      default: null,
+    },
+
+    role: {
+      type: String,
+      enum: ["seeker", "employer", "admin"],
+      required: true,
+    },
+
+    status: {
+      type: String,
+      enum: ["active", "disabled"],
+      default: "active",
+    },
+
+    // Email/password sign-ups start unverified.
+    // Google/Facebook sign-ups are marked verified immediately.
+    email_verified: {
+      type: Boolean,
+      default: false,
+    },
+
+    email_verify_token_hash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    email_verify_token_expires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
+    email_verify_last_sent_at: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
+    // Password reset fields.
+    reset_token_hash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    reset_token_expires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
+    reset_last_sent_at: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
-  { timestamps: { createdAt: "created_at", updatedAt: "updated_at" } }
+  {
+    timestamps: {
+      createdAt: "created_at",
+      updatedAt: "updated_at",
+    },
+  }
 );
 
-const User = (models.User as mongoose.Model<UserDoc>) || model<UserDoc>("User", UserSchema);
+// Google OAuth ID must be unique when it exists.
+UserSchema.index(
+  { google_id: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      google_id: { $type: "string" },
+    },
+  }
+);
+
+// Facebook OAuth ID must be unique when it exists.
+UserSchema.index(
+  { facebook_id: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      facebook_id: { $type: "string" },
+    },
+  }
+);
+
+const User =
+  (models.User as mongoose.Model<UserDoc>) ||
+  model<UserDoc>("User", UserSchema);
+
 export default User;
