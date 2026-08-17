@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/*
+  NEAR ME design tokens
+  ----------------------------------------------------------------
+  Palette (named, not defaults):
+    --ink        #142420  near-black with a green cast — body text
+    --paper      #F7F6F1  warm, quiet off-white background
+    --signal     #2F6F4E  "in range" green — primary actions, active radius
+    --marigold   #E2A33D  local-market amber — secondary accents, badges
+    --harbor     #2F5D8A  map/location blue — pins, distance labels
+    --line       #E4E0D6  hairline borders on --paper
+
+  Type: system-ui stack (no external font fetch available in this
+  environment/sandbox — swap in a real display+body pairing, e.g.
+  "Fraunces" for display / "Inter" for body, once deployed with network
+  access to a font provider).
+
+  Signature element: the "proximity radar" — concentric pulse rings
+  emanating from a center pin. It's the one visual idea the whole product
+  is built around (find work within N meters of *here*), so it's used
+  once, deliberately, in the hero — not scattered as decoration.
+*/
+
+:root {
+  --ink: #142420;
+  --paper: #f7f6f1;
+  --signal: #2f6f4e;
+  --signal-dark: #234f38;
+  --marigold: #e2a33d;
+  --harbor: #2f5d8a;
+  --line: #e4e0d6;
+}
+
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: white;
+  /* 16px minimum: iOS Safari auto-zooms the whole page on focus for any
+     input with a smaller computed font-size, which made typing an email/
+     password on the login and signup forms feel broken on mobile. */
+  font-size: 1rem;
+}
+.input:focus {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--signal);
+  animation: radar-pulse 2.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-ring {
+    animation: none;
+    opacity: 0.25;
+  }
+}
